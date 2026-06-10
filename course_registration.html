@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>한울대학교 수강신청</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #eef0f3;
+    color: #1f2330;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  :root {
+    --navy: #15315b;
+    --navy-2: #1e4378;
+    --accent: #2f6df0;
+    --line: #e2e5ea;
+    --muted: #8089a0;
+    --ok: #1f9d57;
+  }
+
+  /* header */
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 16px 12px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .uni {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 13px; opacity: .85; margin-bottom: 10px;
+  }
+  .crest {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; color: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px;
+  }
+  header h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+  .stuinfo {
+    margin-top: 10px;
+    background: rgba(255,255,255,.10);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stuinfo b { font-weight: 700; }
+  .stuinfo .right { opacity: .85; }
+
+  /* filter row */
+  .filters {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 11px 16px;
+    display: flex; gap: 8px; overflow-x: auto;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .chip {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: #f6f7f9;
+    border-radius: 16px;
+    padding: 7px 14px;
+    font-size: 13px; color: #45506b;
+    white-space: nowrap;
+  }
+  .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  .listhead {
+    padding: 12px 16px 6px;
+    font-size: 12px; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  /* course list */
+  .list { padding: 0 12px 28px; }
+  .course {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    margin-bottom: 10px;
+  }
+  .ctop { display: flex; justify-content: space-between; gap: 10px; }
+  .dept { font-size: 11.5px; color: var(--accent); font-weight: 600; margin-bottom: 3px; }
+  .cname { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .prof { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .meta {
+    margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px 14px;
+    font-size: 12px; color: #5a6480;
+  }
+  .meta span { color: #5a6480; }
+  .meta b { color: #2a3142; font-weight: 600; }
+  .cap {
+    margin-top: 6px; font-size: 12px;
+  }
+  .cap .num { color: #2a3142; font-weight: 700; }
+  .cap.full .num { color: #d23b3b; }
+  .crow {
+    margin-top: 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+  }
+  .credit {
+    font-size: 12px; color: var(--muted);
+  }
+  .apply {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px; font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .apply:active { transform: scale(.97); }
+  .apply.done {
+    background: #e8f3ec; color: var(--ok);
+    border: 1px solid #bfe3cc;
+  }
+  .apply.full {
+    background: #f1f2f4; color: #aab; cursor: default;
+  }
+
+  /* toast / popup */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,20,35,.45);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 32px;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%; max-width: 320px;
+    padding: 26px 22px 18px;
+    text-align: center;
+    animation: pop .18s ease;
+  }
+  @keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .checkwrap {
+    width: 60px; height: 60px; margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #e8f3ec;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+  .modal p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .modal .course-line { color: #2a3142; font-weight: 700; }
+  .modal button {
+    margin-top: 18px;
+    width: 100%;
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px; font-weight: 700;
+    padding: 13px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="uni"><span class="crest">한</span> 한울대학교 · 종합정보시스템</div>
+    <h1>수강신청</h1>
+    <div class="stuinfo">
+      <span><b>권수미</b> 님 (사진과)</span>
+      <span class="right">2024학년도 1학기</span>
+    </div>
+  </header>
+
+  <div class="filters">
+    <div class="chip on">전체</div>
+    <div class="chip">전공필수</div>
+    <div class="chip">전공선택</div>
+    <div class="chip">교양</div>
+    <div class="chip">실습</div>
+  </div>
+
+  <div class="listhead">
+    <span>개설 강의 <b id="total">전체 8과목</b></span>
+    <span>신청 0 / 18학점</span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <!-- success popup -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="checkwrap">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <path d="M5 13l4 4L19 7" stroke="#1f9d57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>신청되었습니다</h2>
+      <p><span class="course-line" id="modalCourse">사진과 시간</span> 강의가<br>정상적으로 신청되었습니다.</p>
+      <button id="modalOk">확인</button>
+    </div>
+  </div>
+
+<script>
+  const courses = [
+    { dept:"교양", name:"현대사회와 윤리", prof:"이정환 교수", time:"월 9:00–10:30", room:"인문관 201", credit:3, now:42, cap:60 },
+    { dept:"전공선택", name:"디지털 이미지 편집", prof:"박서연 교수", time:"화 13:00–15:50", room:"예술관 305", credit:3, now:38, cap:40 },
+    { dept:"교양", name:"세계의 영화", prof:"정하늘 교수", time:"수 10:30–12:00", room:"미디어관 110", credit:2, now:55, cap:80 },
+    { dept:"전공필수", name:"영상미학 개론", prof:"최민호 교수", time:"목 9:00–11:50", room:"예술관 401", credit:3, now:30, cap:35 },
+    { dept:"전공선택", name:"사진과 시간", prof:"한지우 교수", time:"금 14:00–16:50", room:"예술관 동 사진스튜디오", credit:3, now:21, cap:30, highlight:true },
+    { dept:"실습", name:"암실 실기", prof:"오세영 교수", time:"금 9:00–11:50", room:"사진실습실 B1", credit:2, now:18, cap:20 },
+    { dept:"교양", name:"미술사의 이해", prof:"강은비 교수", time:"화 9:00–10:30", room:"인문관 309", credit:2, now:60, cap:60 },
+    { dept:"전공선택", name:"다큐멘터리 제작", prof:"윤도현 교수", time:"수 14:00–16:50", room:"미디어관 502", credit:3, now:25, cap:30 },
+  ];
+
+  const list = document.getElementById('list');
+  const overlay = document.getElementById('overlay');
+  const modalCourse = document.getElementById('modalCourse');
+
+  courses.forEach((c, i) => {
+    const full = c.now >= c.cap;
+    const el = document.createElement('div');
+    el.className = 'course';
+    el.innerHTML = `
+      <div class="ctop">
+        <div>
+          <div class="dept">${c.dept}</div>
+          <div class="cname">${c.name}</div>
+          <div class="prof">${c.prof}</div>
+        </div>
+      </div>
+      <div class="meta">
+        <span>🕑 <b>${c.time}</b></span>
+        <span>📍 <b>${c.room}</b></span>
+      </div>
+      <div class="cap ${full?'full':''}">수강인원 <span class="num">${c.now}/${c.cap}</span></div>
+      <div class="crow">
+        <span class="credit">${c.credit}학점</span>
+        <button class="apply ${full?'full':''}" data-i="${i}">${full?'정원마감':'강의 신청'}</button>
+      </div>`;
+    list.appendChild(el);
+  });
+
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest('.apply');
+    if (!btn) return;
+    if (btn.classList.contains('full') || btn.classList.contains('done')) return;
+    const i = +btn.dataset.i;
+    const c = courses[i];
+    modalCourse.textContent = c.name;
+    overlay.classList.add('show');
+    // mark as applied
+    btn.textContent = '신청완료';
+    btn.classList.add('done');
+  });
+
+  document.getElementById('modalOk').onclick = () => overlay.classList.remove('show');
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('show'); });
+</script>
+</body>
+</html>
